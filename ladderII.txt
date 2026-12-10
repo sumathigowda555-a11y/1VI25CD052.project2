@@ -1,0 +1,50 @@
+from collections import defaultdict, deque
+
+class Solution:
+    def findLadders(self, beginWord, endWord, wordList):
+        wordSet = set(wordList)
+
+        if endWord not in wordSet:
+            return []
+
+        graph = defaultdict(list)
+        queue = deque([beginWord])
+        visited = {beginWord}
+        found = False
+
+        while queue and not found:
+            level_visited = set()
+
+            for _ in range(len(queue)):
+                word = queue.popleft()
+
+                for i in range(len(word)):
+                    for ch in 'abcdefghijklmnopqrstuvwxyz':
+                        new_word = word[:i] + ch + word[i+1:]
+
+                        if new_word in wordSet and new_word not in visited:
+                            graph[word].append(new_word)
+
+                            if new_word not in level_visited:
+                                level_visited.add(new_word)
+                                queue.append(new_word)
+
+                            if new_word == endWord:
+                                found = True
+
+            visited.update(level_visited)
+
+        result = []
+
+        def dfs(word, path):
+            if word == endWord:
+                result.append(path[:])
+                return
+
+            for next_word in graph[word]:
+                dfs(next_word, path + [next_word])
+
+        if found:
+            dfs(beginWord, [beginWord])
+
+        return result
